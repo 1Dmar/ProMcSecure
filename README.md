@@ -299,5 +299,3 @@ Therefore, this project does not claim universal runtime certification for every
 License
 
 See the repository license for the applicable license and usage terms.
-
-هذا الإصدار **متعمد أنه ما يحتوي على `/prosec` ولا Permissions ولا ميزات حماية وهمية**؛ لأن الملفات التي عندي لا تثبت وجودها. كما أن التقرير يؤكد أن الـPlugin مبني بـJava 8 وأن الـtelemetry والـspool تم تنفيذهما واختبارهما محليًا، بينما اختبار Paper/Spigot الفعلي ما زال خارجيًا. 1
