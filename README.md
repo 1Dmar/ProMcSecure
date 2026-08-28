@@ -133,6 +133,7 @@ This prevents the same telemetry event from being processed repeatedly when requ
 
 ```text
 plugins/
+```
 
 3. Start the server.
 
@@ -291,18 +292,6 @@ Real network failure scenarios
 
 
 Therefore, this project does not claim universal runtime certification for every Minecraft server version.
-
-
----
-
-Project
-
-ProMcSecure
-Part of the ProMc ecosystem.
-
-Main project:
-
-https://github.com/1Dmar/Mybott
 
 
 ---
