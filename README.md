@@ -3,7 +3,7 @@
 
 # 🔒 ProMcSecure
 
-<img src="https://img.shields.io/badge/version-1.0.0--BETA-blueviolet?style=for-the-badge" />
+<img src="https://img.shields.io/badge/version-1.6--blueviolet?style=for-the-badge" />
 <img src="https://img.shields.io/badge/minecraft-1.8--1.21-green?style=for-the-badge" />
 <img src="https://img.shields.io/badge/Java-8%2B-orange?style=for-the-badge&logo=java" />
 <img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge" />
@@ -21,137 +21,294 @@
 
 ---
 
-## ✨ Features
+It connects a Bukkit-compatible Minecraft server to the ProMc backend and provides authenticated server telemetry while keeping Minecraft gameplay independent from backend availability.
 
-| Feature | Description |
-|---|---|
-| 🌐 **Secure REST API** | Full HTTP API with Dual-Header Authentication (`Bearer` + `X-Premium-Key`). |
-| 👤 **Player Tracking** | Advanced tracking: Online status, ping, world, IP, and first join date. |
-| 🏆 **Playtime Leaderboard** | Track and rank players by their total lifetime playtime. |
-| 🔑 **Account Detection** | Automatically detect Premium (Microsoft) vs Cracked accounts. |
-| 🎮 **Client Detection** | Identify the exact client brand/mod players use (Lunar, Forge, etc.). |
-| 🔐 **AES-256 Encryption** | Bearer tokens are deeply encrypted directly in the config file. |
-| ⚡ **Command Execution** | Execute any server console command securely via HTTP. |
-| 📊 **bStats Metrics** | Lightweight and anonymous usage statistics. |
+## Version
+
+**Version:** 1.6  
+**Java:** Java 8 bytecode (`major version 52`)  
+**API:** Bukkit-compatible
 
 ---
 
-## 📥 Installation
+## Features
 
-1. Download `ProMcSecure-1.0.0-BETA.jar` from the [Releases](../../releases) page.
-2. Place it inside your server's `/plugins` directory.
-3. Restart the server — a `config.yml` will be generated automatically.
-4. Edit `plugins/ProMcSecure/config.yml` to set your port and token:
+### Minecraft Telemetry
 
----
+ProMcSecure currently sends real server telemetry for:
 
-## ⚙️ Configuration
+- `heartbeat`
+- `player_count`
+- `player_join`
+- `player_leave`
 
-```yaml
-# ProMcSecure Configuration
-
-# Port for the HTTP server
-port: 8080
-
-# Bearer token (auto-encrypted with AES-256 on first start)
-bearer-token: your-secret-token-here
-
-# Require HTTPS (for reverse proxy with SSL)
-require-https: false
-```
+Telemetry is generated from the Minecraft server runtime rather than simulated data.
 
 ---
 
+## Secure Telemetry
 
-5. Restart the server again. 
+Telemetry requests are protected using:
 
-> ⚠️ **Security Note:** The bearer token is automatically **AES-256 encrypted** on the first load. Even if someone gains access to your config file, they cannot use the encrypted value!
+- Bearer authentication
+- HMAC signing
+- Timestamp validation
+- Nonce protection
+- Stable event IDs
+- Server-scoped identity
+- Instance-scoped identity
+- Idempotent event processing
+- Bounded event payloads
+- Bounded batches
+- Duplicate-safe delivery
+- Retry-safe requests
 
----
-
-## 🤖 Linking with ProMcBot
-
-Connecting your Minecraft server to **ProMcBot** is incredibly simple and fully automated:
-
-1. Go to your Discord server where **ProMcBot** is invited.
-2. Type the slash command: `/setup_server` 
-3. A menu will appear. Select the **API Generator / Settings** option.
-4. Fill in the required fields in the modal:
-   - **API Token**: Paste the exact same `bearer-token` you placed in your `config.yml` (before it encrypted).
-   - **API Port**: Enter the exact same `port` you set in your `config.yml`.
-5. Click Submit to save.
-6. **Done! 🎉** ProMcBot will now securely communicate with your server using advanced dynamic Premium Keys. 
-
----
-> ✨ **Important Note:** ProMcBot offers you a free **Premium trial** as long as you use it to connect to your Minecraft server.
----
-
-## 📊 Example API Responses
-
-*The plugin provides rich JSON data for ProMcBot to render beautiful UI cards. Here is a glimpse of what the responses look like:*
-
-**👤 Player Details Data:**
-```json
-{
-  "success": true,
-  "username": "IDmar_",
-  "uuid": "00000000-0000-0000-0000-000000000000",
-  "online": true,
-  "world": "world",
-  "ping": 42,
-  "accountType": "PREMIUM",
-  "clientBrand": "Lunar Client",
-  "totalPlaytimeSeconds": 3600,
-  "formattedPlaytime": "1h 0m 0s"
-}
-```
-
-**🏆 Playtime Leaderboard Data:**
-```json
-{
-  "success": true,
-  "leaderboard": [
-    { "rank": 1, "username": "IDmar_", "totalSeconds": 36000, "formatted": "10h 0m 0s", "online": true },
-    { "rank": 2, "username": "Notch", "totalSeconds": 18000, "formatted": "5h 0m 0s", "online": false }
-  ]
-}
-```
-
-## 🔐 Advanced Security
-
-- **AES-256 Token Encryption** — Your API token is instantly encrypted upon starting the server.
-- **Dual Header Authentication** — Endpoints are strictly protected by both a `Bearer` token and a dynamic `X-Premium-Key` system managed by ProMcBot.
-- **Code Obfuscation** — The plugin's bytecode is heavily obfuscated to prevent reverse engineering.
+The backend can distinguish newly accepted events from duplicate events.
 
 ---
 
-## 🖥️ Requirements
+## Reliable Delivery
 
-| Requirement | Version |
-|---|---|
-| Java | 8 or higher |
-| Minecraft Server | Spigot / Paper 1.8 - 1.21.x |
+ProMcSecure 1.6 includes a bounded durable local telemetry spool.
 
----
+When the backend or internet connection is temporarily unavailable, telemetry can be stored locally and recovered later.
 
-## 📜 Changelog
+The plugin supports:
 
-### `v1.0.0-BETA`
-- 🚀 Initial public BETA release
-- ✅ Secure REST API with Dual Authentication integration
-- ✅ Player tracking & playtime system
-- ✅ Playtime leaderboard engine
-- ✅ Premium vs Cracked account detection
-- ✅ Client brand detection (Optifine, Forge, Fabric, Lunar, etc.)
-- ✅ AES-256 token encryption in config
-- ✅ Pending commands queue system
+- Durable local telemetry storage
+- Startup recovery
+- Retry handling
+- Backend timeouts
+- Acknowledgement-based removal
+- Asynchronous shutdown flushing
+- Bounded staging queues
+- In-memory fallback when the durable spool cannot accept more data
+
+The durable spool uses a dependency-free base64/tab record format.
 
 ---
 
-<div align="center">
+## Performance
 
-Made with ❤️ by **ProMcBot × ProMcSecure**
+Network and telemetry persistence operations are designed to avoid blocking the Minecraft main thread.
 
-⭐ *If this plugin helped you, please star the repository!*
+Filesystem operations such as telemetry writing, recovery, syncing, and shutdown draining are handled asynchronously where implemented.
 
-</div>
+Backend outages therefore do not stop normal Minecraft gameplay.
+
+---
+
+## Backend Failure Handling
+
+The plugin is designed to continue operating when the backend is temporarily unavailable.
+
+Handled failure scenarios include:
+
+- Backend outage
+- Internet outage
+- Request timeout
+- Invalid backend response
+- Authentication failure
+- Retry and reconnect scenarios
+- Duplicate telemetry delivery
+
+Telemetry can remain queued locally until the backend becomes available again.
+
+---
+
+## Event Identity
+
+Each telemetry event receives a stable event identity.
+
+The backend uses the server, instance, and event identity to provide safe and idempotent ingestion.
+
+This prevents the same telemetry event from being processed repeatedly when requests are retried.
+
+---
+
+## Installation
+
+1. Download the ProMcSecure JAR.
+2. Place the JAR inside your Minecraft server's:
+
+```text
+plugins/
+
+3. Start the server.
+
+
+4. Configure the plugin using the configuration provided with the project.
+
+
+5. Connect the plugin to the ProMc backend using the required authentication/provisioning information.
+
+
+
+
+---
+
+Compatibility
+
+ProMcSecure is built using Bukkit-compatible APIs.
+
+The plugin is compiled to:
+
+Java 8
+major version: 52
+
+Runtime certification for every Paper, Spigot, and Minecraft version has not been completed.
+
+Do not consider a specific Minecraft version officially certified unless it has been tested separately.
+
+
+---
+
+Reliability
+
+The plugin includes safeguards for long-running server operation:
+
+Bounded queues
+
+Durable local telemetry storage
+
+Startup recovery
+
+Retry handling
+
+Timeout handling
+
+Duplicate protection
+
+Stable event identities
+
+Asynchronous telemetry processing
+
+Graceful shutdown flushing
+
+
+Reliability mechanisms are bounded so they do not grow without limits during prolonged outages.
+
+
+---
+
+ProMc Integration
+
+ProMcSecure is designed to work with the ProMc backend and ProMcBot ecosystem.
+
+The telemetry flow is:
+
+Minecraft Server
+       │
+       ▼
+ ProMcSecure
+       │
+       ├── heartbeat
+       ├── player_count
+       ├── player_join
+       └── player_leave
+       │
+       ▼
+Authenticated Telemetry
+       │
+       ▼
+ ProMc Backend
+       │
+       ▼
+ ProMcBot / Dashboard
+
+
+---
+
+Security
+
+Telemetry requests include security controls intended to prevent unauthorized and replayed requests.
+
+The telemetry protocol validates:
+
+Authentication
+
+HMAC signatures
+
+Timestamps
+
+Nonces
+
+Event identity
+
+Server scope
+
+Instance scope
+
+
+Malformed or invalid telemetry should not be treated as valid server data.
+
+
+---
+
+Testing
+
+The 1.6 implementation includes local verification for the plugin telemetry and reliability components.
+
+Verified areas include:
+
+Telemetry event identity
+
+Telemetry normalization
+
+Invalid timestamp rejection
+
+Duplicate-safe ingestion
+
+Durable spool recovery
+
+Telemetry spool writing
+
+Telemetry spool shutdown handling
+
+Security limits
+
+
+The final plugin artifact was successfully built using Java 8 bytecode.
+
+
+---
+
+Runtime Status
+
+The plugin implementation is complete enough for organized testing and staging.
+
+However, full production certification still requires testing against real external infrastructure, including:
+
+A real Paper/Spigot server
+
+The production ProMc backend
+
+Real heartbeat traffic
+
+Real player events
+
+Real network failure scenarios
+
+
+Therefore, this project does not claim universal runtime certification for every Minecraft server version.
+
+
+---
+
+Project
+
+ProMcSecure
+Part of the ProMc ecosystem.
+
+Main project:
+
+https://github.com/1Dmar/Mybott
+
+
+---
+
+License
+
+See the repository license for the applicable license and usage terms.
+
+هذا الإصدار **متعمد أنه ما يحتوي على `/prosec` ولا Permissions ولا ميزات حماية وهمية**؛ لأن الملفات التي عندي لا تثبت وجودها. كما أن التقرير يؤكد أن الـPlugin مبني بـJava 8 وأن الـtelemetry والـspool تم تنفيذهما واختبارهما محليًا، بينما اختبار Paper/Spigot الفعلي ما زال خارجيًا. 1
